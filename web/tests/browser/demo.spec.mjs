@@ -237,13 +237,13 @@ test('keyboard navigation retains focus through selection, decisions, filters an
   await expect(page.getByRole('button', { name: 'Inspect total', exact: true })).toBeFocused();
 });
 
-test('desktop and phone review, fit, edit and themes have accessible bounded layouts', async ({ page }) => {
-  await page.goto('./', { waitUntil: 'domcontentloaded' });
-  await expect(row(page, 'po_number')).toBeVisible();
-  for (const [width, height] of [[1440, 900], [375, 812], [320, 568]]) {
-    await page.setViewportSize({ width, height });
-    for (const theme of ['light', 'dark']) {
-      await page.evaluate(theme => document.documentElement.setAttribute('data-theme', theme), theme);
+for (const [width, height] of [[1440, 900], [375, 812], [320, 568]]) {
+  for (const theme of ['light', 'dark']) {
+    test(`review layout is accessible and bounded at ${width}px in ${theme} mode`, async ({ page }) => {
+      await page.setViewportSize({ width, height });
+      await page.emulateMedia({ colorScheme: theme });
+      await page.goto('./', { waitUntil: 'domcontentloaded' });
+      await expect(row(page, 'po_number')).toBeVisible();
       await scan(page);
       expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
       expect(await page.locator('#field-list').evaluate(list => list.clientHeight > 70 && list.getBoundingClientRect().bottom <= innerHeight + 1)).toBe(true);
@@ -255,9 +255,14 @@ test('desktop and phone review, fit, edit and themes have accessible bounded lay
         await expect(page.locator('.field-pane')).toBeHidden();
       }
       expect(await page.locator('#page-frame').evaluate(frame => frame.offsetWidth <= frame.parentElement.clientWidth - 40)).toBe(true);
-      if (width < 860) await page.getByRole('button', { name: 'Fields', exact: true }).click();
-    }
+    });
   }
+}
+
+test('phone edit and document fit remain accessible in dark mode', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 568 });
+  await page.emulateMedia({ colorScheme: 'dark' });
+  await page.goto('./', { waitUntil: 'domcontentloaded' });
   await row(page, 'total').getByRole('button', { name: 'Edit', exact: true }).click();
   await scan(page);
   await page.getByRole('button', { name: 'Document', exact: true }).click();

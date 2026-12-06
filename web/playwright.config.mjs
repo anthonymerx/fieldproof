@@ -3,8 +3,6 @@ import { fileURLToPath } from 'node:url';
 
 export default defineConfig({
   testDir: './tests/browser',
-  // Live tests run OCR on the shared API server: 9-14 s each on a quiet machine,
-  // past 30 s when other work loads it.
   timeout: 60_000,
   // Capacity and deletion checks share one disposable in-memory API server.
   fullyParallel: false,
@@ -16,8 +14,9 @@ export default defineConfig({
     {
       name: `${browserName}-live`,
       testMatch: /live\.spec\.mjs/,
-      // Upload, extraction and page-render assertions wait for the PDF worker.
-      // The server gives it 30 seconds, including on the small study fixtures.
+      // A single review can upload, extract, render and restore a PDF. Each
+      // worker call has a 30-second deadline, separate from the browser audit.
+      timeout: 150_000,
       expect: { timeout: 30_000 },
       use: { browserName, baseURL: 'http://127.0.0.1:4289/' },
     },
