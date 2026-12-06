@@ -13,7 +13,14 @@ export default defineConfig({
   use: { viewport: { width: 1440, height: 900 }, trace: 'retain-on-failure' },
   projects: ['chromium', 'firefox'].flatMap(browserName => [
     { name: `${browserName}-demo`, testMatch: /demo\.spec\.mjs/, use: { browserName, baseURL: 'http://127.0.0.1:4290/fieldproof/' } },
-    { name: `${browserName}-live`, testMatch: /live\.spec\.mjs/, use: { browserName, baseURL: 'http://127.0.0.1:4289/' } },
+    {
+      name: `${browserName}-live`,
+      testMatch: /live\.spec\.mjs/,
+      // Upload, extraction and page-render assertions wait for the PDF worker.
+      // The server gives it 30 seconds, including on the small study fixtures.
+      expect: { timeout: 30_000 },
+      use: { browserName, baseURL: 'http://127.0.0.1:4289/' },
+    },
   ]),
   webServer: [
     { command: 'npm run preview -- --mode demo --outDir dist-demo --host 127.0.0.1 --port 4290 --strictPort', wait: { stdout: /Local:\s+http:\/\/127\.0\.0\.1:4290\/fieldproof\// }, timeout: 15_000 },
