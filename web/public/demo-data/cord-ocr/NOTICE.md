@@ -24,6 +24,6 @@ unprovided values instead of inventing a name or date. No OCR or extraction
 accuracy benchmark is claimed by this example.
 
 See the [original work and data specification](https://github.com/clovaai/cord)
-and the [local review study](https://github.com/antonsoo/fieldproof/blob/main/studies/server-ocr/README.md).
+and the [local review study](https://github.com/anthonymerx/fieldproof/blob/main/studies/server-ocr/README.md).
 The surrounding Fieldproof code is MIT licensed; the receipt photograph and
 annotations retain CC BY 4.0.

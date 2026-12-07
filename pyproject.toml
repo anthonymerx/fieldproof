@@ -58,9 +58,9 @@ dev = [
 ]
 
 [project.urls]
-Homepage = "https://antonsoo.github.io/fieldproof/"
-Repository = "https://github.com/antonsoo/fieldproof"
-Issues = "https://github.com/antonsoo/fieldproof/issues"
+Homepage = "https://anthonymerx.github.io/fieldproof/"
+Repository = "https://github.com/anthonymerx/fieldproof"
+Issues = "https://github.com/anthonymerx/fieldproof/issues"
 
 [project.scripts]
 fieldproof = "fieldproof.cli:app"
@@ -80,19 +80,19 @@ path = "README.md"
 
 [[tool.hatch.metadata.hooks.fancy-pypi-readme.substitutions]]
 pattern = '!\[([^\]]*)\]\((?!https?://)([^)\s]+)\)'
-replacement = '![\1](https://raw.githubusercontent.com/antonsoo/fieldproof/main/\2)'
+replacement = '![\1](https://raw.githubusercontent.com/anthonymerx/fieldproof/main/\2)'
 
 [[tool.hatch.metadata.hooks.fancy-pypi-readme.substitutions]]
 pattern = 'src="(?!https?://)([^"]+)"'
-replacement = 'src="https://raw.githubusercontent.com/antonsoo/fieldproof/main/\1"'
+replacement = 'src="https://raw.githubusercontent.com/anthonymerx/fieldproof/main/\1"'
 
 [[tool.hatch.metadata.hooks.fancy-pypi-readme.substitutions]]
 pattern = '\]\((?!https?://|#|mailto:)([^)\s]+)\)'
-replacement = '](https://github.com/antonsoo/fieldproof/blob/main/\1)'
+replacement = '](https://github.com/anthonymerx/fieldproof/blob/main/\1)'
 
 [[tool.hatch.metadata.hooks.fancy-pypi-readme.substitutions]]
 pattern = 'href="(?!https?://|#|mailto:)([^"]+)"'
-replacement = 'href="https://github.com/antonsoo/fieldproof/blob/main/\1"'
+replacement = 'href="https://github.com/anthonymerx/fieldproof/blob/main/\1"'
 
 [tool.hatch.build.targets.sdist]
 include = ["/src", "/docs/*.md", "/README.md", "/CHANGELOG.md", "/LICENSE*", "/pyproject.toml"]

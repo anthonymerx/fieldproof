@@ -5,7 +5,7 @@ body:
     attributes:
       value: |
         Please search existing issues first. Small examples help us understand the need.
-        Keep private data out of public issues. See our [contribution guidance](https://github.com/antonsoo/fieldproof/blob/main/CONTRIBUTING.md).
+        Keep private data out of public issues. See our [contribution guidance](https://github.com/anthonymerx/fieldproof/blob/main/CONTRIBUTING.md).
   - type: textarea
     id: problem
     attributes:

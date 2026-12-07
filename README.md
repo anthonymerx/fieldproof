@@ -4,7 +4,7 @@
 
 [![PyPI](https://img.shields.io/pypi/v/fieldproof)](https://pypi.org/project/fieldproof/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
-[![Live demo](https://img.shields.io/badge/demo-antonsoo.github.io%2Ffieldproof-14524c)](https://antonsoo.github.io/fieldproof/)
+[![Live demo](https://img.shields.io/badge/demo-anthonymerx.github.io%2Ffieldproof-14524c)](https://anthonymerx.github.io/fieldproof/)
 
 An invoice extractor can quote the right words and still return the wrong total,
 borrow another item's quantity, or cite text hidden beneath the visible page.
@@ -16,14 +16,14 @@ Human corrections retain the original extraction and automated verdict.
 
 ## Try the review workflow
 
-The **[live demo](https://antonsoo.github.io/fieldproof/)** contains five authored
+The **[live demo](https://anthonymerx.github.io/fieldproof/)** contains five authored
 document controls with deliberate review cases and a credited CORD receipt
 photograph with authored extraction claims. Choose
-[Arithmetic](https://antonsoo.github.io/fieldproof/#line-arithmetic) to inspect
+[Arithmetic](https://anthonymerx.github.io/fieldproof/#line-arithmetic) to inspect
 `3 x 19.95` against a printed `39.90`, or
-[Hidden text](https://antonsoo.github.io/fieldproof/#hidden-text) to compare an
+[Hidden text](https://anthonymerx.github.io/fieldproof/#hidden-text) to compare an
 image printing `$90.00` with a native text layer claiming `$900.00`.
-[Scanned CORD receipt](https://antonsoo.github.io/fieldproof/#cord-ocr) shows
+[Scanned CORD receipt](https://anthonymerx.github.io/fieldproof/#cord-ocr) shows
 local Tesseract output on a real receipt whose header was already redacted.
 The empty merchant and date claims stay unsupported.
 
@@ -40,7 +40,7 @@ process a PDF with the current source and its local review UI, install
 [uv](https://docs.astral.sh/uv/) and Node 24 or later, then:
 
 ```bash
-git clone --depth 1 https://github.com/antonsoo/fieldproof && cd fieldproof
+git clone --depth 1 https://github.com/anthonymerx/fieldproof && cd fieldproof
 uv sync --locked
 uv run python scripts/bundle_ui.py && uv run fieldproof serve
 ```
@@ -55,7 +55,7 @@ For the current CLI/library source, including replacement of an existing
 0.2.7 installation, use the pinned source:
 
 ```bash
-python -m pip install --force-reinstall "fieldproof @ git+https://github.com/antonsoo/fieldproof.git@24ad5c3502b9c6bbcfe63ac55034690fa5712bfc"
+python -m pip install --force-reinstall "fieldproof @ git+https://github.com/anthonymerx/fieldproof.git@24ad5c3502b9c6bbcfe63ac55034690fa5712bfc"
 ```
 
 A direct Git install has **no bundled UI**. The checkout command above builds

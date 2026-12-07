@@ -7,9 +7,9 @@
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "https://github.com/antonsoo/fieldproof"
+    "url": "https://github.com/anthonymerx/fieldproof"
   },
-  "homepage": "https://antonsoo.github.io/fieldproof/",
+  "homepage": "https://anthonymerx.github.io/fieldproof/",
   "type": "module",
   "scripts": {
     "dev": "vite",

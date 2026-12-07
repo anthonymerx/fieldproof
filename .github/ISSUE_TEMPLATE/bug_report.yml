@@ -6,7 +6,7 @@ body:
       value: |
         Please search existing issues first. Use a small synthetic example where possible.
         Do not post credentials, personal data, private traces, or confidential documents.
-        For security or conduct reports, follow the [private reporting guidance](https://github.com/antonsoo/fieldproof/blob/main/CONTRIBUTING.md#community-and-private-reports).
+        For security or conduct reports, follow the [private reporting guidance](https://github.com/anthonymerx/fieldproof/blob/main/CONTRIBUTING.md#community-and-private-reports).
   - type: textarea
     id: behavior
     attributes:
