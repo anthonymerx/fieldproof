@@ -38,7 +38,7 @@ interface AppState {
   mobilePane: "fields" | "document";
   filtersOpen: boolean;
   schemaName: (typeof SCHEMA_NAMES)[number];
-  provider: "fixture" | "anthropic";
+  provider: "fixture" | "anthropic" | "openai";
   fixtureFile: File | null;
   busy: boolean;
   textMode: TextMode;
@@ -700,6 +700,7 @@ function renderConfigure(): void {
           <select class="select" id="provider-select" style="width:100%">
             <option value="fixture" ${state.provider === "fixture" ? "selected" : ""}>fixture (replay stored JSON)</option>
             <option value="anthropic" ${state.provider === "anthropic" ? "selected" : ""}>anthropic (needs ANTHROPIC_API_KEY on the server)</option>
+            <option value="openai" ${state.provider === "openai" ? "selected" : ""}>OpenAI-compatible (server-configured endpoint)</option>
           </select>
         </label>
         <label id="fixture-label" ${state.provider === "fixture" ? "" : "hidden"}>
@@ -738,8 +739,8 @@ async function runExtract(): Promise<void> {
   }
   const document = state.document;
   const owner = beginOperation(
-    state.provider === "anthropic"
-      ? "Extracting with Claude; verification runs locally…"
+    state.provider !== "fixture"
+      ? "Sending document text to the selected provider. Verifying locally…"
       : "Extracting and verifying locally…",
     () => void runExtract(),
   );

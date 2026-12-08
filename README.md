@@ -35,8 +35,7 @@ views, and the loaded review works offline.
 
 ## Quickstart
 
-This repository contains verification corrections beyond **PyPI 0.2.7**. To
-process a PDF with the current source and its local review UI, install
+To process a PDF with the current source and its local review UI, install
 [uv](https://docs.astral.sh/uv/) and Node 24 or later, then:
 
 ```bash
@@ -47,22 +46,8 @@ uv run python scripts/bundle_ui.py && uv run fieldproof serve
 
 Open `http://127.0.0.1:8000`. Upload `examples/invoice.pdf`, choose **Fixture**,
 and supply `examples/fixtures/invoice.json`. This replays an extraction without
-an API key. The fixture path and review UI run locally. Choosing the Anthropic
-provider sends document content to that provider; the review UI itself makes
-no off-origin requests.
-
-For the current CLI/library source, including replacement of an existing
-0.2.7 installation, use the pinned source:
-
-```bash
-python -m pip install --force-reinstall "fieldproof @ git+https://github.com/anthonymerx/fieldproof.git@24ad5c3502b9c6bbcfe63ac55034690fa5712bfc"
-```
-
-A direct Git install has **no bundled UI**. The checkout command above builds
-it. `pip install fieldproof` installs the older registry verifier with its
-bundled UI; neither a matching version number nor a deployed static demo
-establishes that the native source correction is installed.
-[Actual public upgrade and installed-file comparison](studies/form-appearances/results/public-install.json).
+an API key. Live providers receive page text from the server. With an endpoint
+running on the same machine, the document can stay local.
 
 From the checkout, reproduce the sample through the CLI:
 
@@ -145,9 +130,30 @@ See [review decisions, spreadsheet types and archive recovery](docs/usage.md#rev
   sessions when new work cannot be accepted.
 
 Built-in schemas cover invoices, receipts and contract terms. Providers include
-Anthropic and stored fixtures. Optional Tesseract OCR is available to the CLI, library and current local
+stored fixtures, Anthropic and OpenAI-compatible Chat Completions endpoints. Optional Tesseract OCR is available to the CLI, library and current local
 review server. The hosted demo uses precomputed reports; processing your own
 PDF requires the local server.
+
+### Extract with a local model
+
+Point Fieldproof at a running chat endpoint that accepts strict JSON Schema.
+Replace `YOUR_MODEL` with a model loaded by that server.
+
+```sh
+uv run fieldproof extract examples/invoice.pdf --provider openai \
+  --base-url http://127.0.0.1:11434/v1 --model YOUR_MODEL --out result.json
+```
+
+The CLI sends page text and verifies the returned claims against the PDF. For
+an authenticated endpoint, set `FIELDPROOF_OPENAI_API_KEY` for that endpoint.
+For the review UI, set `FIELDPROOF_OPENAI_BASE_URL` and `FIELDPROOF_OPENAI_MODEL`
+before starting the server and choose **OpenAI-compatible**. Hosted OpenAI uses
+`https://api.openai.com/v1` and requires a key.
+
+**What was exercised.** The fixture provider ran on the sample PDFs. A loopback
+HTTP server replayed authored Chat Completions responses, and the Anthropic SDK
+processed simulated Messages responses. No hosted or local model was run. The
+CORD study below measures verification against annotated receipts.
 
 ### Bring your own schema
 

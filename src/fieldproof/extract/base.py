@@ -134,8 +134,8 @@ class ExtractionResult:
 
 
 class Extractor(Protocol):
-    """Anything that can turn a `Document` into a schema instance. Both
-    `AnthropicExtractor` and `FixtureExtractor` implement this without a
+    """Anything that can turn a `Document` into a schema instance. The built-in
+    providers implement this without a
     shared base class - it's a structural protocol so a third-party
     extractor doesn't need to import fieldproof internals to conform."""
 

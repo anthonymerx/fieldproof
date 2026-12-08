@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import os
 import sys
 from pathlib import Path
 from typing import NoReturn
@@ -17,6 +18,7 @@ from fieldproof.document.model import Document
 from fieldproof.extract.anthropic_provider import DEFAULT_MODEL, AnthropicExtractor
 from fieldproof.extract.base import ExtractionError, ExtractionResult, read_extraction_json
 from fieldproof.extract.fixture_provider import FixtureExtractor
+from fieldproof.extract.openai_provider import OpenAIExtractor
 from fieldproof.schemas import BUILTIN_SCHEMAS, resolve_schema
 from fieldproof.verify.engine import verify as run_verify
 
@@ -113,19 +115,24 @@ def extract(
         "invoice", "--schema", help=f"one of: {', '.join(sorted(BUILTIN_SCHEMAS))}"
     ),
     provider: str = typer.Option(
-        "fixture", "--provider", help="anthropic (needs ANTHROPIC_API_KEY) or fixture"
+        "fixture",
+        "--provider",
+        help="fixture, anthropic or openai (OpenAI-compatible chat endpoint)",
     ),
     fixture: Path | None = typer.Option(
         None, "--fixture", help="stored JSON extraction to replay (required for --provider fixture)"
     ),
-    model: str = typer.Option(
-        DEFAULT_MODEL, "--model", help="Anthropic model id (only used with --provider anthropic)"
+    model: str | None = typer.Option(
+        None, "--model", help=f"Model ID (required for openai; Anthropic default: {DEFAULT_MODEL})"
+    ),
+    base_url: str | None = typer.Option(
+        None, "--base-url", help="OpenAI-compatible API root, including /v1 if required"
     ),
     max_tokens: int = typer.Option(
         16000,
         "--max-tokens",
         min=1,
-        help="most output tokens Claude may use for the extraction (--provider anthropic)",
+        help="output token limit for live extraction providers",
     ),
     number_style: str | None = typer.Option(
         None,
@@ -160,10 +167,15 @@ def extract(
         )
         raise typer.Exit(code=2)
 
-    if provider not in ("fixture", "anthropic"):
+    if provider not in ("fixture", "anthropic", "openai"):
         _fail(f"unknown provider {provider!r}", code=2)
     if provider == "fixture" and fixture is None:
         _fail("--provider fixture requires --fixture <path>", code=2)
+
+    if provider == "openai" and (not base_url or not model):
+        _fail("--provider openai requires --base-url and --model", code=2)
+    if base_url and provider != "openai":
+        _fail("--base-url requires --provider openai", code=2)
 
     protected = (
         (document, fixture) if provider == "fixture" and fixture is not None else (document,)
@@ -177,8 +189,18 @@ def extract(
     try:
         if fixture is not None and provider == "fixture":
             result = FixtureExtractor(fixture_path=fixture).extract(doc, schema_cls)
+        elif provider == "openai":
+            assert base_url and model
+            result = OpenAIExtractor(
+                base_url,
+                model,
+                api_key=os.getenv("FIELDPROOF_OPENAI_API_KEY"),
+                max_tokens=max_tokens,
+            ).extract(doc, schema_cls)
         else:
-            result = AnthropicExtractor(model=model, max_tokens=max_tokens).extract(doc, schema_cls)
+            result = AnthropicExtractor(
+                model=model or DEFAULT_MODEL, max_tokens=max_tokens
+            ).extract(doc, schema_cls)
     except (ExtractionError, OSError) as exc:
         _fail(str(exc))
 

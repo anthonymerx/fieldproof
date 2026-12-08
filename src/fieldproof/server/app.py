@@ -31,6 +31,7 @@ from fieldproof.extract.base import (
     read_extraction_json,
     validate_data,
 )
+from fieldproof.extract.openai_provider import OpenAIExtractor
 from fieldproof.schemas import BUILTIN_SCHEMAS, iter_evidenced_fields
 from fieldproof.server.archive import decode_archive, encode_archive, valid_correction
 from fieldproof.server.body_limit import (
@@ -321,8 +322,25 @@ async def extract_document(
                     provider="fixture",
                     model=model if isinstance(model, str) else None,
                 )
-            elif provider == "anthropic":
-                if not os.environ.get("ANTHROPIC_API_KEY"):
+            elif provider in {"anthropic", "openai"}:
+                extractor: AnthropicExtractor | OpenAIExtractor
+                if provider == "openai":
+                    base_url = os.getenv("FIELDPROOF_OPENAI_BASE_URL")
+                    model = os.getenv("FIELDPROOF_OPENAI_MODEL")
+                    if not base_url or not model:
+                        raise HTTPException(
+                            status_code=400,
+                            detail=(
+                                "set FIELDPROOF_OPENAI_BASE_URL and "
+                                "FIELDPROOF_OPENAI_MODEL on the server"
+                            ),
+                        )
+                    extractor = OpenAIExtractor(
+                        base_url, model, api_key=os.getenv("FIELDPROOF_OPENAI_API_KEY")
+                    )
+                else:
+                    extractor = AnthropicExtractor()
+                if provider == "anthropic" and not os.environ.get("ANTHROPIC_API_KEY"):
                     raise HTTPException(
                         status_code=400,
                         detail=(
@@ -331,7 +349,7 @@ async def extract_document(
                     )
                 try:
                     extraction = await run_in_threadpool(
-                        AnthropicExtractor().extract, session.document, schema
+                        extractor.extract, session.document, schema
                     )
                 except ExtractionError as exc:
                     raise HTTPException(status_code=502, detail=str(exc)) from exc

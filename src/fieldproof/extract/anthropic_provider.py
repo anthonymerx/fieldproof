@@ -34,34 +34,12 @@ from fieldproof.extract.base import (
     read_extraction_json,
     validate_data,
 )
+from fieldproof.extract.prompt import SYSTEM_PROMPT, document_prompt
 
 #: Claude Opus 5.5, the current Opus model. Override via the `model`
 #: constructor argument (or the CLI's `--model` flag), e.g. with
 #: `claude-sonnet-5-5` for a cheaper and faster one.
 DEFAULT_MODEL = "claude-opus-5-5"
-
-_SYSTEM_PROMPT = """You are a meticulous document-extraction assistant. You will be given \
-the full text of a document, page by page, with each page's exact wording preserved below.
-
-Extract the requested fields. For every field, you MUST provide:
-- `value`: the extracted value, normalized to the requested type (ISO-8601 dates; plain \
-numbers for money, with no currency symbol or thousands separator).
-- `evidence`: one or more VERBATIM quotes copied character-for-character from the document \
-text below that support this value. Never paraphrase, translate, reformat, or correct the \
-quote - copy the exact substring as it appears, including its original punctuation and \
-casing. If you cannot find text that supports a value, leave `evidence` empty rather than \
-inventing a quote.
-  - A short value (a bare number, a single word) can appear more than once in a document - a \
-  quantity of "1" in a line-item table, for instance, is often not unique. If the value you're \
-  quoting could plausibly appear elsewhere too, quote enough surrounding context to make it \
-  unambiguous - for a table row, that usually means the whole row, e.g. "Fuel surcharge 1 \
-  210.50 210.50" rather than just "1". If the value is already unique in the document (most \
-  names, dates, and totals are), a short precise quote is fine.
-- `page`: the 1-indexed page number the evidence came from.
-
-If a field is genuinely absent from the document, use an empty string/list or omit it where \
-the schema allows one - never guess a plausible-looking value that has no evidence on the \
-page."""
 
 T = TypeVar("T", bound=BaseModel)
 
@@ -90,8 +68,8 @@ class AnthropicExtractor:
             with self._get_client().messages.stream(
                 model=self.model,
                 max_tokens=self.max_tokens,
-                system=_SYSTEM_PROMPT,
-                messages=[{"role": "user", "content": _build_prompt(document)}],
+                system=SYSTEM_PROMPT,
+                messages=[{"role": "user", "content": document_prompt(document)}],
                 output_config=output_config,
             ) as stream:
                 message = stream.get_final_message()
@@ -137,10 +115,3 @@ def _parse_reply(message: Any, schema: type[T], max_tokens: int) -> T:
             f"(stop_reason={stop_reason!r}): {exc}"
         ) from exc
     return validate_data(payload, schema, "Claude's reply")
-
-
-def _build_prompt(document: Document) -> str:
-    parts = [f"Document: {document.source}\n"]
-    for page in document.pages:
-        parts.append(f"=== Page {page.number} ===\n{page.text}\n")
-    return "\n".join(parts)

@@ -4,6 +4,12 @@ All notable changes to this project are documented in this file.
 
 ## Unreleased
 
+## [0.4.0] - 2026-12-07
+
+- Extract through a configurable OpenAI-compatible chat endpoint in the CLI,
+  Python library and local review server. Live results use the same PDF evidence
+  checks as stored extractions.
+
 ## [0.3.0] - 2026-11-26
 
 - Package metadata names Anthony Mercer (anthony@praviel.com) as the author.

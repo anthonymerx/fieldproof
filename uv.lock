@@ -594,12 +594,13 @@ wheels = [
 
 [[package]]
 name = "fieldproof"
-version = "0.3.0"
+version = "0.4.0"
 source = { editable = "." }
 dependencies = [
     { name = "anthropic" },
     { name = "click" },
     { name = "fastapi" },
+    { name = "httpx" },
     { name = "pdfminer-six" },
     { name = "pdfplumber" },
     { name = "pydantic" },
@@ -613,7 +614,6 @@ dependencies = [
 
 [package.optional-dependencies]
 dev = [
-    { name = "httpx" },
     { name = "mypy" },
     { name = "pytest" },
     { name = "pytest-cov" },
@@ -630,7 +630,7 @@ requires-dist = [
     { name = "anthropic", specifier = ">=0.77" },
     { name = "click", specifier = ">=8.3.3" },
     { name = "fastapi", specifier = ">=0.133" },
-    { name = "httpx", marker = "extra == 'dev'", specifier = ">=0.27" },
+    { name = "httpx", specifier = ">=0.27" },
     { name = "mypy", marker = "extra == 'dev'", specifier = ">=1.11" },
     { name = "pdfminer-six", specifier = ">=20251230" },
     { name = "pdfplumber", specifier = ">=0.11.9" },
