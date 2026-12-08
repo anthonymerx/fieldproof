@@ -4,7 +4,7 @@ import { readFile, writeFile } from 'node:fs/promises';
 import { createHash } from 'node:crypto';
 import { chromium, firefox } from '../../web/node_modules/playwright/index.mjs';
 
-const baseURL = process.env.FIELDPROOF_HOSTED_URL ?? 'https://antonsoo.github.io/fieldproof/';
+const baseURL = process.env.FIELDPROOF_HOSTED_URL ?? 'https://anthonymerx.github.io/fieldproof/';
 const observations = [];
 for (const [engine, launcher] of [['chromium', chromium], ['firefox', firefox]]) {
   const browser = await launcher.launch();

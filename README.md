@@ -258,4 +258,4 @@ See [CONTRIBUTING.md](CONTRIBUTING.md). Issues and pull requests welcome.
 
 ## License
 
-[MIT](LICENSE), Copyright (c) 2026 Anthony Mercer.
+[MIT](LICENSE), Copyright (c) 2026-2027 Anthony Mercer.
